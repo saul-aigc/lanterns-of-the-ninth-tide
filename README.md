@@ -6,7 +6,7 @@ Everything lives in **one file** — `game/index.html` — with inline CSS, an i
 
 ## Play
 
-Open `game/index.html` in Chrome (double-click it, or `file:///D:/makefun-card-game-glm/game/index.html`). The 16:9 stage scales to the window and is designed for 1600×900.
+Open `game/index.html` in Chrome (double-click it in your file manager, or open the relative path `game/index.html` directly from disk). The 16:9 stage scales to the window and is designed for 1600×900.
 
 1. Click **Play**.
 2. Click a card in your hand, then click a glowing target (an empty slot on your side for creatures, a creature or the enemy keeper for spells).
