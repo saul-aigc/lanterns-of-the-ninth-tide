@@ -1,5 +1,9 @@
 # Lanterns of the Ninth Tide
 
+[![make.fun](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/saul-aigc/lanterns-of-the-ninth-tide/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/saul-aigc/lanterns-of-the-ninth-tide/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+
 An original, fully offline collectible-style card game for the desktop browser. Two tide-keepers duel on a moonlit sea; each carries twenty lanterns of life. A moon that cycles every round changes the price of every spell.
 
 Everything lives in **one file** — `game/index.html` — with inline CSS, an inline classic script, CSS gradients and inline SVG art. No modules, no fetch, no fonts, images, CDNs or any network request. Open it straight from disk.
