@@ -58,14 +58,15 @@ Every card has its own one-line flavor text, printed on the card face below the 
 
 ```
 makefun-card-game-glm/
-├── game/index.html      the whole game (one file, no dependencies)
-├── main.ts              game summary + card list validation (Node 22, zero dependencies)
-├── LICENSE              MIT
-├── README.md            this file
-└── screenshots/         01-title, 02-midgame-board, 03-victory, 04-defeat
+├── game/index.html          the whole game (one file, no dependencies)
+├── main.ts                  game summary + card validation + hand-in (Node 22, zero dependencies)
+├── vendor/makefun-game.ts   make.fun's game library (copied in unchanged, unmodified)
+├── LICENSE                  MIT
+├── README.md                this file
+└── screenshots/             01-title, 02-midgame-board, 03-victory, 04-defeat
 ```
 
-### Validate the cards
+### Validate the cards and hand in
 
 Requires Node 22 or newer (type stripping is built in). No `npm install` needed.
 
@@ -73,7 +74,13 @@ Requires Node 22 or newer (type stripping is built in). No `npm install` needed.
 node main.ts
 ```
 
-It prints the game summary and the full card list, then checks counts (20 cards per deck, at least 14 distinct cards), unique names and ids, costs (integers, discounts never below 0), creature stats, spell effects, and that `game/index.html` embeds exactly the same card database. Exit code 0 means every check passed.
+It does three things:
+
+1. Prints the game summary and the full card list, then checks counts (20 cards per deck, at least 14 distinct cards), unique names and ids, costs (integers, discounts never below 0), creature stats, spell effects, and that `game/index.html` embeds exactly the same card database.
+2. Copies `game/` and `screenshots/` from beside `main.ts` into the output directory (`MAKEFUN_OUTPUT_DIR`, or `/output` when unset), replacing any earlier copies.
+3. Writes `dossier.json` in that directory with `buildDossier` from the vendored `vendor/makefun-game.ts`, using caps `{ text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, game_max_files: 993, game_max_bytes: 50331648, game_path_max_bytes: 1000 }`.
+
+Exit code 0 means every card check passed and the dossier was written; anything else is 1.
 
 ## Source outline of `game/index.html`
 

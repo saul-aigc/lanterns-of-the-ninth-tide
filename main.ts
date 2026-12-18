@@ -1,8 +1,12 @@
-// Lanterns of the Ninth Tide — game summary + card list validation.
+// Lanterns of the Ninth Tide — game summary, card list validation and hand-in.
 // Zero dependencies. Run with Node 22 (type stripping is built in):  node main.ts
-import { readFileSync, existsSync } from 'node:fs';
+// Besides printing the summary and validating the cards, it copies game/ and screenshots/ into the
+// output directory (MAKEFUN_OUTPUT_DIR, /output by default) and writes dossier.json there through the
+// vendored library. Exit code 0 means every check passed and the dossier was written.
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
+import { buildDossier } from './vendor/makefun-game.ts';
 
 type Kind = 'creature' | 'spell';
 type School = 'moon' | 'sun' | 'neutral';
@@ -160,7 +164,64 @@ function crossCheckHtml(): void {
   if (!same) process.exitCode = 1;
 }
 
+/* ================= HAND-IN ================= */
+// The bounty's caps: the dossier text's size, the screenshot count and byte limits, and the game/ limits.
+const CAPS = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+  game_path_max_bytes: 1000
+} as const;
+
+function countFiles(dir: string): number {
+  let n = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) n += entry.isDirectory() ? countFiles(join(dir, entry.name)) : 1;
+  return n;
+}
+
+/**
+ * Copies game/ and screenshots/ from beside main.ts into outDir, then writes outDir/dossier.json with the
+ * vendored buildDossier under CAPS. Returns false (after saying why) when something the scorer would refuse
+ * is wrong, so the exit code fails here first.
+ */
+function handIn(outDir: string): boolean {
+  console.log('Hand-in');
+  const here = resolve(dirname(fileURLToPath(import.meta.url)));
+  const out = resolve(outDir);
+  const same = (a: string, b: string) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+  const inside = (a: string, b: string) => (process.platform === 'win32' ? a.toLowerCase().startsWith(b.toLowerCase() + sep) : a.startsWith(b + sep));
+  if (inside(here, out) && !same(out, here)) {
+    console.log(`FAIL  output directory ${out} contains this project; refusing to copy into it.`);
+    return false;
+  }
+  const folders = ['game', 'screenshots'];
+  for (const name of folders) {
+    if (!existsSync(join(here, name))) { console.log(`FAIL  ${name}/ is missing beside main.ts.`); return false; }
+  }
+  try {
+    mkdirSync(out, { recursive: true });
+    for (const name of folders) {
+      const from = join(here, name), dest = join(out, name);
+      if (same(dest, from)) continue; // already in place
+      if (existsSync(dest)) rmSync(dest, { recursive: true, force: true }); // no stale file may ride along
+      cpSync(from, dest, { recursive: true });
+    }
+    const shots = readdirSync(join(out, 'screenshots')).sort();
+    console.log(`PASS  copied game/ (${countFiles(join(out, 'game'))} files) and screenshots/ (${shots.length} files: ${shots.join(', ')}) to ${out}`);
+    const dossier = buildDossier(out, CAPS);
+    const file = join(out, 'dossier.json');
+    writeFileSync(file, dossier);
+    console.log(`PASS  dossier.json written (${dossier.length} bytes) with caps ${JSON.stringify(CAPS)}.`);
+    return true;
+  } catch (err) {
+    console.log(`FAIL  hand-in: ${(err as Error).message}`);
+    return false;
+  }
+}
+
 printSummary();
 crossCheckHtml();
 const result = validate();
-if (!result.ok) process.exitCode = 1;
+const handed = handIn(process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
+if (!result.ok || !handed) process.exitCode = 1;
