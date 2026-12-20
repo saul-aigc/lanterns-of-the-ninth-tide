@@ -1,12 +1,14 @@
 # Lanterns of the Ninth Tide
 
 [![make.fun](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
-[![rank](https://make.fun/badge/best-card-game-20261218-0000/saul-aigc/lanterns-of-the-ninth-tide/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
-[![reward](https://make.fun/badge/best-card-game-20261218-0000/saul-aigc/lanterns-of-the-ninth-tide/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/saulships/lanterns-of-the-ninth-tide/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/saulships/lanterns-of-the-ninth-tide/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
 
 An original, fully offline card duel for the desktop browser. Two tide-keepers meet on a moonlit sea; each carries twenty lanterns of life, and a moon that steps every round changes the price of every spell.
 
 Everything lives in **one file** — `game/index.html` — with inline CSS, an inline classic script, CSS gradients, inline SVG art and WebAudio sound. No modules, no fetch, no fonts, images, CDNs or any network request. Open it straight from disk.
+
+Playing needs only a browser. The repository also ships `main.ts`, an optional Node 22 tool for the make.fun hand-in — you never need it to play.
 
 ## What is in the game
 
@@ -82,11 +84,14 @@ Every card has its own one-line flavor text, printed on the card face below the 
 ## Project layout
 
 ```
-makefun-card-game-glm/
+lanterns-of-the-ninth-tide/
 ├── game/index.html          the whole game (one file, no dependencies)
 ├── main.ts                  game summary + card validation + hand-in (Node 22, zero dependencies)
 ├── vendor/makefun-game.ts   make.fun's game library (copied in unchanged, unmodified)
-├── LICENSE                  MIT
+├── package.json             name, Node engine and the `npm test` alias for main.ts
+├── .github/workflows/ci.yml runs the card validation on every push
+├── LICENSE                  MIT (the vendored library is excluded, see NOTICE.md)
+├── NOTICE.md                third-party provenance and licence scope
 ├── README.md                this file
 └── screenshots/             01-title, 02-midgame-board, 03-victory, 04-defeat
 ```
@@ -99,6 +104,8 @@ Requires Node 22 or newer (type stripping is built in). No `npm install` needed.
 node main.ts
 ```
 
+`npm test` runs the same command.
+
 It does three things:
 
 1. Prints the game summary and the full card list, then checks the pool (at least 22 distinct cards, a 20-card draft, unique names and ids, costs as integers with discounts never below 0), creature stats, spell effects, the Chain and Lantern lines, and that `game/index.html` embeds exactly the same card database.
@@ -106,6 +113,12 @@ It does three things:
 3. Writes `dossier.json` in that directory with `buildDossier` from the vendored `vendor/makefun-game.ts`, using caps `{ text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, game_max_files: 993, game_max_bytes: 50331648, game_path_max_bytes: 1000 }`.
 
 Exit code 0 means every card check passed and the dossier was written; anything else is 1.
+
+On Windows the unset default `/output` resolves to the root of the current drive (for example `C:\output`), which is rarely what you want and may need administrator rights. Point `MAKEFUN_OUTPUT_DIR` at a folder you own first:
+
+```powershell
+$env:MAKEFUN_OUTPUT_DIR = "$PWD\hand-in"; node main.ts
+```
 
 ## Source outline of `game/index.html`
 
@@ -139,4 +152,4 @@ Exit code 0 means every card check passed and the dossier was written; anything 
 
 ## License
 
-MIT — see `LICENSE`.
+MIT — see `LICENSE`. `vendor/makefun-game.ts` is make.fun's library, copied in unmodified; it is not covered by this repository's MIT licence — see `NOTICE.md`.

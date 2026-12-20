@@ -1,0 +1,14 @@
+{
+  "name": "lanterns-of-the-ninth-tide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An offline one-file card duel for the desktop browser, plus the make.fun hand-in tool.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node main.ts"
+  }
+}
